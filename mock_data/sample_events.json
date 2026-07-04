@@ -1,0 +1,47 @@
+[
+  {
+    "event_id": "EVT-001",
+    "timestamp": "2026-07-02T14:32:15",
+    "event_type": "kaza",
+    "location": "Bölge A - Hangar 3 girişi",
+    "person_count": 3,
+    "additional_info": "Bir kişi yerde hareketsiz, iki kişi başında bekliyor. Araç devrilmiş görünüyor.",
+    "description": "İş kazası - araç devrilmesi"
+  },
+  {
+    "event_id": "EVT-002",
+    "timestamp": "2026-07-02T15:10:45",
+    "event_type": "supheli_hareket",
+    "location": "Bölge C - Çit hattı",
+    "person_count": 1,
+    "additional_info": "Kimliği belirsiz kişi yasak bölgeye yaklaşıyor. Çit boyunca hareket ediyor.",
+    "description": "Şüpheli şahıs - yasak bölge ihlali"
+  },
+  {
+    "event_id": "EVT-003",
+    "timestamp": "2026-07-02T16:05:30",
+    "event_type": "yangin",
+    "location": "Bölge B - Depo alanı",
+    "person_count": 0,
+    "additional_info": "Depo arkasından duman yükseliyor. Alev henüz görünmüyor.",
+    "description": "Yangın şüphesi - duman tespiti"
+  },
+  {
+    "event_id": "EVT-004",
+    "timestamp": "2026-07-02T10:22:00",
+    "event_type": "rutin_devriye",
+    "location": "Bölge D - Ana yol",
+    "person_count": 2,
+    "additional_info": "Devriye ekibi rutin turunu yapıyor. Olağandışı durum yok.",
+    "description": "Rutin devriye - olağan durum"
+  },
+  {
+    "event_id": "EVT-005",
+    "timestamp": "2026-07-02T18:45:10",
+    "event_type": "silah_tespit",
+    "location": "Bölge A - Kontrol noktası",
+    "person_count": 1,
+    "additional_info": "Kontrol noktasından geçen şahsın üzerinde silah benzeri cisim tespit edildi.",
+    "description": "Silah tespiti - kontrol noktası"
+  }
+]

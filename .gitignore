@@ -1,0 +1,5 @@
+# ignore pycache files
+__pycache__/
+
+# ignore environment files 
+.env 
