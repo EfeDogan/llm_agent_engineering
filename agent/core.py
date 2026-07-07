@@ -2,10 +2,19 @@ import json
 import re
 from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage
+from pydantic import ValidationError
 
 from config import settings
 from agent.prompts.system_prompt import SYSTEM_PROMPT, build_analysis_prompt
 from agent.tools.langchain_tools import ALL_TOOLS
+from agent.schemas import EventAnalysis
+from agent.summarizer import (
+    validate_summary,
+    validate_risk_factors,
+    validate_event_id,
+    generate_event_id,
+    remove_turkish_chars,
+)
 
 
 class DefenseAgent:
@@ -32,11 +41,15 @@ class DefenseAgent:
             "send_notification": "notify_operator",
             "alert_operator": "notify_operator",
         }
+        self.injury_keywords = [
+            "yaralanma", "yaralandı", "yaralı", "düştü", "kanama",
+            "hareketsiz", "sıkışmış", "bilinç kaybı", "bayıldı"
+        ]
 
-    def analyze_event(self, event_data: dict, rag_context: str = "") -> str:
+    def analyze_event(self, event_data: dict) -> str:
         messages = [
             SystemMessage(content=self.system_prompt),
-            HumanMessage(content=build_analysis_prompt(event_data, rag_context)),
+            HumanMessage(content=build_analysis_prompt(event_data)),
         ]
         
         response = self.llm.invoke(messages)
@@ -55,7 +68,19 @@ class DefenseAgent:
             
             if json_match:
                 json_str = json_match.group(1) if '```json' in json_match.group(0) else json_match.group(0)
+                json_str = re.sub(r'//.*?$', '', json_str, flags=re.MULTILINE)
+                json_str = re.sub(r'/\*.*?\*/', '', json_str, flags=re.DOTALL)
                 data = json.loads(json_str)
+                
+                self._post_process_json(data, event_data)
+                self._enforce_medical_team(data, event_data)
+                
+                try:
+                    validated = EventAnalysis.model_validate(data)
+                    print(f"\n[VALID] JSON doğrulandı: {validated.event_id}")
+                    data = validated.model_dump()
+                except ValidationError as e:
+                    print(f"\n[HATA] JSON doğrulama hatası: {e}")
                 
                 if "actions" in data:
                     tool_results = []
@@ -76,7 +101,7 @@ class DefenseAgent:
                             if tool_name in self.tools:
                                 print(f"\n[TOOL] {tool_name} çağrılıyor...")
                                 try:
-                                    location = event_data.get('location', 'Belirtilmemiş')
+                                    location = data.get("location", "") or event_data.get('location', 'Belirtilmemiş')
                                     
                                     if tool_name == "call_medical_team":
                                         result = self.tools[tool_name].invoke({
@@ -151,6 +176,43 @@ class DefenseAgent:
             print(f"\n[AGENT] Beklenmeyen hata: {e}")
         
         return content
+
+    def _post_process_json(self, data: dict, event_data: dict) -> None:
+        timestamp = event_data.get("timestamp", "")
+        
+        event_id = data.get("event_id", "")
+        id_validation = validate_event_id(event_id, timestamp)
+        if not id_validation["valid"]:
+            new_id = generate_event_id(timestamp)
+            print(f"\n[DÜZELT] event_id: '{event_id}' -> '{new_id}'")
+            data["event_id"] = new_id
+        
+        summary = data.get("summary", "")
+        summary_validation = validate_summary(summary)
+        if not summary_validation["valid"]:
+            print(f"\n[UYARI] Özet kalite sorunu: {summary_validation['issues']}")
+        
+        risk_factors = data.get("risk_assessment", {}).get("risk_factors", [])
+        if risk_factors:
+            rf_validation = validate_risk_factors(risk_factors)
+            if not rf_validation["valid"]:
+                print(f"\n[DÜZELT] risk_factors Türkçe karakter: {rf_validation['issues']}")
+                data["risk_assessment"]["risk_factors"] = rf_validation["corrected"]
+
+    def _enforce_medical_team(self, data: dict, event_data: dict) -> None:
+        additional_info = event_data.get("additional_info", "").lower()
+        has_injury = any(kw in additional_info for kw in self.injury_keywords)
+        
+        if has_injury:
+            tool_names = [a.get("tool_called") for a in data.get("actions", [])]
+            if "call_medical_team" not in tool_names:
+                print("\n[DÜZELT] Yaralanma tespit edildi, call_medical_team otomatik eklendi")
+                data["actions"].insert(0, {
+                    "action_type": "saglik",
+                    "priority": 1,
+                    "description": "Yaralanma tespit edildi - otomatik eklendi",
+                    "tool_called": "call_medical_team"
+                })
 
     def health_check(self) -> bool:
         try:

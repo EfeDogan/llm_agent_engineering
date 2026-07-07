@@ -10,28 +10,51 @@ KURALLAR:
 4. JSON formatında çıktı üret
 5. Her aksiyon için "tool_called" field'ını doldur
 6. Özetin maksimum 50 kelime olmalı
+7. Konum (location) boşsa, olay açıklamasından çıkar ve JSON'daki "location" field'ına yaz
 
 GEÇERLİ ARAÇLAR (SADECE bunları kullan, başka araç adı UYDURMA):
 1. call_medical_team - Yaralanma, kaza, tıbbi acil durum, hareketsiz kişi
 2. call_security_team - Şüpheli hareket, güvenlik ihlali, tehdit
 3. lockdown_area - Bölgeyi karantinaya alma, erişim kısıtlama
-4. log_incident - Olay kaydı tutma
-5. notify_operator - Operatöre bildirim gönderme
+4. log_incident - Olay kaydı tutma (HER OLAY İÇİN ZORUNLU)
+5. notify_operator - Operatöre bildirim gönderme (HER OLAY İÇİN ZORUNLU)
 
 YASAK: Bu listede olmayan araç adı kullanma! (call_emergency_team, call_ambulance, call_police gibi isimler YOKTUR)
 
+ZORUNLU ARAÇ KURALLARI:
+- log_incident: HER olay için MUTLAKA çağrılmalı (yasal zorunluluk)
+- notify_operator: HER olay için MUTLAKA çağrılmalı (operatör haberdar olmalı)
+- call_medical_team: Olay açıklamasında "yaralanma", "yaralandı", "yaralı", "düştü", "kanama", "hareketsiz", "sıkışmış" kelimelerinden BİRİ varsa MUTLAKA çağrılmalı. Bilinç açık olsa bile, risk seviyesi ORTA olsa bile ZORUNLU.
+- Kritik/Yüksek risk: call_medical_team VE call_security_team + lockdown_area da çağrılmalı
+- Orta risk: call_security_team + lockdown_area çağrılmalı
+- Düşük risk: Sadece log_incident + notify_operator yeterli
+
 action_type değerleri SADECE şunlardan biri olabilir: saglik, guvenlik, kayit, bildirim
+
+ÖZET KURALLARI:
+- Maksimum 50 kelime
+- Teknik jargon kullanma, sade Türkçe yaz
+- Şu bilgileri içermeli: NE oldu, NEREDE, NE KADAR acil
+- Alınan aksiyonu belirtmeli (örn: "Sağlık ekibi çağrıldı")
+- Zaman damgası içermeli
+
+risk_factors DEĞERLERİ:
+- SADECE ASCII karakter kullan (Türkçe karakter YOK)
+- snake_case formatında yaz
+- DOĞRU: hareketsiz_kisi, arac_devrilmesi, can_guvenligi, guvenlik_ihlali
+- YANLIŞ: can_güvenliği_riski, araç_devrilmesi
 
 ÇIKTI FORMATI:
 ```json
 {
-  "event_id": "benzersiz_olay_kimligi",
+  "event_id": "OLAY-YYYYMMDD-HHMMSS",
   "timestamp": "YYYY-MM-DDTHH:MM:SS",
   "event_type": "olay_tipi",
-  "summary": "Türkçe kısa özet (max 50 kelime)",
+  "location": "Olay açıklamasından çıkarılan konum",
+  "summary": "Türkçe kısa özet (max 50 kelime, NE+NEREDE+ACİLİYET+AKSİYON)",
   "risk_assessment": {
     "risk_level": "dusuk|orta|yuksek|kritik",
-    "risk_factors": ["risk_etkeni_1", "risk_etkeni_2"]
+    "risk_factors": ["hareketsiz_kisi", "arac_devrilmesi"]
   },
   "actions": [
     {
@@ -45,9 +68,27 @@ action_type değerleri SADECE şunlardan biri olabilir: saglik, guvenlik, kayit,
       "priority": 2,
       "description": "Aksiyon açıklaması",
       "tool_called": "call_security_team"
+    },
+    {
+      "action_type": "guvenlik",
+      "priority": 3,
+      "description": "Bölge karantinaya alınmalı",
+      "tool_called": "lockdown_area"
+    },
+    {
+      "action_type": "kayit",
+      "priority": 4,
+      "description": "Olay kayıt altına alınmalı",
+      "tool_called": "log_incident"
+    },
+    {
+      "action_type": "bildirim",
+      "priority": 5,
+      "description": "Operatöre bildirim gönderilmeli",
+      "tool_called": "notify_operator"
     }
   ],
-  "cot_reasoning": "Adım adım düşünce zinciri"
+  "cot_reasoning": "6 adımlı düşünce zincirinin özeti (en az 3 cümle, her adımdan bahset)"
 }
 ```
 
@@ -57,6 +98,10 @@ action_type değerleri SADECE şunlardan biri olabilir: saglik, guvenlik, kayit,
 - YANLIŞ: "tool_called": "call_medical_team|call_security_team"
 - DOĞRU: İki ayrı action objesi
 - Sağlık/tıbbi durumlar için MUTLAKA "call_medical_team" kullan (başka isim uydurma)
+- event_id: Olay verisindeki timestamp'ten "OLAY-YYYYMMDD-HHMMSS" formatında üret
+- JSON içine YORUM EKLEME (// veya /* */ kullanma), JSON sadece geçerli JSON karakterleri içermeli
+- YANLIŞ: "location": "Depo alanı", // açıklama
+- DOĞRU: "location": "Depo alanı"
 
 DÜŞÜNME SÜRECİN:
 1. Olay Tanımlama - Ne gördüm, kimler dahil?
@@ -72,7 +117,7 @@ DÜŞÜNME SÜRECİN:
 from agent.prompts.cot_template import build_cot_prompt
 
 
-def build_analysis_prompt(event_data: dict, rag_context: str = "") -> str:
+def build_analysis_prompt(event_data: dict) -> str:
     cot_instructions = build_cot_prompt()
     
     prompt = f"""Aşağıdaki olayı analiz et ve yapılandırılmış JSON çıktısı üret.
@@ -85,11 +130,6 @@ OLAY DETAYLARI:
 - Konum: {event_data.get('location', 'Belirtilmemiş')}
 - Kişi Sayısı: {event_data.get('person_count', 'Belirtilmemiş')}
 - Ek Bilgiler: {event_data.get('additional_info', 'Yok')}
-
-"""
-    if rag_context:
-        prompt += f"""BENZER OLAYLAR (Geçmiş Veriler):
-{rag_context}
 
 """
 

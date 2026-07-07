@@ -1,0 +1,41 @@
+{
+  "results": [
+    {
+      "content": "Sarı renkli bir forklift devrilmiş ve yanında bir işçi hareketsiz yatmaktadır.",
+      "metadata": {
+        "event_type": "forklift_devrilmesi",
+        "risk_level": "Yüksek",
+        "timestamp": "2026-07-02T15:30:00Z",
+        "epoch_ts": 1782999000,
+        "path": "/storage/frames/event_001.jpg",
+        "source": "camera_front"
+      },
+      "score": 0.89
+    },
+    {
+      "content": "Hangar girişinde kamyonet devrilmiş, sürücü araç içinde sıkışmış.",
+      "metadata": {
+        "event_type": "arac_devrilmesi",
+        "risk_level": "Kritik",
+        "timestamp": "2026-06-28T10:15:00Z",
+        "epoch_ts": 1782641700,
+        "path": "/storage/frames/event_002.jpg",
+        "source": "camera_side"
+      },
+      "score": 0.82
+    },
+    {
+      "content": "Depo alanında palet düşmesi sonucu bir işçi yaralanmış, bilinci açık.",
+      "metadata": {
+        "event_type": "is_kazasi",
+        "risk_level": "Yüksek",
+        "timestamp": "2026-06-20T14:45:00Z",
+        "epoch_ts": 1781953500,
+        "path": "/storage/frames/event_003.jpg",
+        "source": "camera_back"
+      },
+      "score": 0.71
+    }
+  ],
+  "latency_ms": 142
+}

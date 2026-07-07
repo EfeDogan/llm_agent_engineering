@@ -38,23 +38,29 @@ KRİTİK (Acil müdahale 0-5 dk):
 - Yangın, patlama, kimyasal sızıntı
 - Silahlı saldırı, rehin alma
 - Kritik altyapı hasarı
+→ ZORUNLU: call_medical_team + call_security_team + lockdown_area + log_incident + notify_operator
 
 YÜKSEK (Müdahale 5-15 dk):
-- Hafif-orta yaralanma (bilinç açık)
-- Duman, küçük çaplı yangın başlangıcı
+- Her türlü yaralanma (bilinç açık dahil), duman, küçük çaplı yangın başlangıcı
 - Şüpheli paket, bomba ihbarı
 - Güvenlik ihlali (çit aşma, izinsiz giriş)
+→ ZORUNLU: call_medical_team (yaralanma varsa) + call_security_team + lockdown_area + log_incident + notify_operator
 
 ORTA (İzleme 15-60 dk):
-- Şüpheli hareket, keşif davranışı
-- Ekipman arızası (kritik olmayan)
-- Prosedür ihlali
+- Sadece şüpheli hareket, keşif davranışı (YARALANMA YOK)
+- Ekipman arızası (kritik olmayan, YARALANMA YOK)
+- Prosedür ihlali (YARALANMA YOK)
+→ ZORUNLU: call_security_team + lockdown_area + log_incident + notify_operator
 
 DÜŞÜK (Kayıt yeterli):
 - Rutin operasyonlar, planlı bakım
 - Normal personel hareketi, olağan devriye
+→ ZORUNLU: log_incident + notify_operator
 
-NOT: "Hareketsiz kişi" veya "bilinç kaybı" varsa risk seviyesi KRİTİK olmalıdır."""
+ÖNEMLİ KURALLAR:
+1. "Hareketsiz kişi" veya "bilinç kaybı" varsa risk seviyesi KRİTİK olmalıdır.
+2. "Yaralanma", "yaralandı", "yaralı", "düştü", "kanama", "hareketsiz", "sıkışmış" kelimelerinden BİRİ varsa call_medical_team MUTLAKA çağrılmalı (bilinç açık olsa bile, risk ORTA olsa bile).
+3. Konum (location) boşsa, olay açıklamasından çıkar ve JSON'daki "location" field'ına yaz."""
 
 
 def build_cot_prompt() -> str:

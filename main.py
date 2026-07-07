@@ -2,6 +2,7 @@ import json
 import sys
 
 from agent.core import DefenseAgent
+from agent.rag_processor import convert_rag_to_events
 
 
 def main():
@@ -19,22 +20,25 @@ def main():
         sys.exit(1)
     print("  ✓ Ollama bağlantısı başarılı")
 
-    print("\n[2] Mock olay verileri yükleniyor...")
-    with open("mock_data/sample_events.json", "r", encoding="utf-8") as f:
-        events = json.load(f)
+    print("\n[2] RAG verileri yükleniyor...")
+    with open("mock_data/sample_rag_response.json", "r", encoding="utf-8") as f:
+        rag_data = json.load(f)
+    
+    events = convert_rag_to_events(rag_data)
     print(f"  ✓ {len(events)} olay yüklendi")
 
-    test_event = events[0]
-    print(f"\n[3] Test senaryosu: '{test_event['description']}'")
-    print(f"  Konum: {test_event['location']}")
-    print(f"  Zaman: {test_event['timestamp']}")
+    for i, event in enumerate(events, 1):
+        print(f"\n{'='*60}")
+        print(f"OLAY {i}/{len(events)}: '{event['description']}'")
+        print(f"  Zaman: {event['timestamp']}")
+        print(f"  Detay: {event['additional_info']}")
+        print(f"{'='*60}")
 
-    print("\n[4] Analiz başlatılıyor...")
-    print("-" * 60)
-    result = agent.analyze_event(test_event)
-    print(result)
-    print("-" * 60)
-
+        print("\nAnaliz başlatılıyor...")
+        print("-" * 60)
+        result = agent.analyze_event(event)
+        print(result)
+        print("-" * 60)
 
 
 if __name__ == "__main__":
