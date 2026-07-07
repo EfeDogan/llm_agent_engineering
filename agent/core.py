@@ -73,7 +73,10 @@ class DefenseAgent:
                 data = json.loads(json_str)
                 
                 self._post_process_json(data, event_data)
+                self._translate_location(data)
+                self._enforce_risk_level(data, event_data)
                 self._enforce_medical_team(data, event_data)
+                self._enforce_lockdown_area(data, event_data)
                 
                 try:
                     validated = EventAnalysis.model_validate(data)
@@ -199,11 +202,54 @@ class DefenseAgent:
                 print(f"\n[DÜZELT] risk_factors Türkçe karakter: {rf_validation['issues']}")
                 data["risk_assessment"]["risk_factors"] = rf_validation["corrected"]
 
+    def _translate_location(self, data: dict) -> None:
+        location = data.get("location", "")
+        
+        translations = {
+            "zone": "Bölge",
+            "hangar": "Hangar",
+            "warehouse": "Depo",
+            "workshop": "Atölye",
+            "office": "Ofis",
+            "parking": "Otopark",
+            "corridor": "Koridor",
+            "entrance": "Giriş",
+            "exit": "Çıkış",
+        }
+        
+        for eng, tr in translations.items():
+            if eng.lower() in location.lower():
+                location = location.replace(eng, tr).replace(eng.capitalize(), tr)
+        
+        if location != data.get("location", ""):
+            print(f"\n[DÜZELT] Location çevrildi: '{data.get('location')}' -> '{location}'")
+            data["location"] = location
+
+    def _enforce_risk_level(self, data: dict, event_data: dict) -> None:
+        event_type = event_data.get("event_type", "").lower()
+        additional_info = event_data.get("additional_info", "").lower()
+        
+        critical_keywords = ["patlama", "yangın", "kimyasal", "sızıntı"]
+        has_critical = any(kw in event_type or kw in additional_info for kw in critical_keywords)
+        
+        if has_critical:
+            current_risk = data.get("risk_assessment", {}).get("risk_level", "")
+            if current_risk != "kritik":
+                print(f"\n[DÜZELT] Patlama/yangın/kimyasal tespit edildi, risk seviyesi KRİTİK yapıldı (önceki: {current_risk})")
+                data["risk_assessment"]["risk_level"] = "kritik"
+
     def _enforce_medical_team(self, data: dict, event_data: dict) -> None:
         additional_info = event_data.get("additional_info", "").lower()
+        person_count_raw = event_data.get("person_count", 0)
+        
+        try:
+            person_count = int(person_count_raw)
+        except (ValueError, TypeError):
+            person_count = 1
+        
         has_injury = any(kw in additional_info for kw in self.injury_keywords)
         
-        if has_injury:
+        if has_injury and person_count > 0:
             tool_names = [a.get("tool_called") for a in data.get("actions", [])]
             if "call_medical_team" not in tool_names:
                 print("\n[DÜZELT] Yaralanma tespit edildi, call_medical_team otomatik eklendi")
@@ -212,6 +258,26 @@ class DefenseAgent:
                     "priority": 1,
                     "description": "Yaralanma tespit edildi - otomatik eklendi",
                     "tool_called": "call_medical_team"
+                })
+        
+        elif person_count == 0:
+            original_actions = data.get("actions", [])
+            filtered_actions = [a for a in original_actions if a.get("tool_called") != "call_medical_team"]
+            if len(filtered_actions) < len(original_actions):
+                print("\n[DÜZELT] person_count: 0, call_medical_team kaldırıldı")
+                data["actions"] = filtered_actions
+
+    def _enforce_lockdown_area(self, data: dict, event_data: dict) -> None:
+        risk_level = data.get("risk_assessment", {}).get("risk_level", "")
+        if risk_level in ["kritik", "yuksek"]:
+            tool_names = [a.get("tool_called") for a in data.get("actions", [])]
+            if "lockdown_area" not in tool_names:
+                print("\n[DÜZELT] Kritik/Yüksek risk, lockdown_area otomatik eklendi")
+                data["actions"].append({
+                    "action_type": "guvenlik",
+                    "priority": len(data["actions"]) + 1,
+                    "description": "Bölge karantinaya alınmalı - otomatik eklendi",
+                    "tool_called": "lockdown_area"
                 })
 
     def health_check(self) -> bool:

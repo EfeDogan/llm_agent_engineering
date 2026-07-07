@@ -14,7 +14,7 @@ def convert_rag_to_events(rag_json: dict) -> list[dict]:
             "event_id": f"RAG-{i:03d}",
             "timestamp": metadata.get("timestamp", ""),
             "event_type": metadata.get("event_type", "bilinmiyor"),
-            "location": "",
+            "location": "Belirtilmemiş",
             "person_count": "Belirtilmemiş",
             "additional_info": result.get("content", ""),
             "description": metadata.get("event_type", "Bilinmeyen olay")

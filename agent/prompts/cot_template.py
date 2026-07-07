@@ -8,8 +8,6 @@ ADIM 1 - OLAY TANIMLAMA
 - Fiziksel ortam nasıl?
 
 ADIM 2 - BAĞLAM ANALİZİ
-- Bölge risk profili nedir?
-- Geçmiş veriler ne söylüyor?
 - Mevcut koşullar riski artırıyor mu?
 
 ADIM 3 - RİSK FAKTÖRLERİ
@@ -60,7 +58,9 @@ DÜŞÜK (Kayıt yeterli):
 ÖNEMLİ KURALLAR:
 1. "Hareketsiz kişi" veya "bilinç kaybı" varsa risk seviyesi KRİTİK olmalıdır.
 2. "Yaralanma", "yaralandı", "yaralı", "düştü", "kanama", "hareketsiz", "sıkışmış" kelimelerinden BİRİ varsa call_medical_team MUTLAKA çağrılmalı (bilinç açık olsa bile, risk ORTA olsa bile).
-3. Konum (location) boşsa, olay açıklamasından çıkar ve JSON'daki "location" field'ına yaz."""
+3. Konum (location) boşsa, olay açıklamasından çıkar ve JSON'daki "location" field'ına yaz.
+4. "Patlama", "yangın", "kimyasal sızıntı" varsa risk seviyesi her zaman KRİTİK olmalıdır (ölçek önemli değil).
+5. person_count: 0 ise ve yaralanma yoksa, call_medical_team çağırmayabilirsin."""
 
 
 def build_cot_prompt() -> str:

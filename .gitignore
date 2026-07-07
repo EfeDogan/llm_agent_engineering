@@ -3,3 +3,6 @@ __pycache__/
 
 # ignore environment files 
 .env 
+
+# ignore edge case test results
+edge_case_results_*.json

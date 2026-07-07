@@ -1,0 +1,207 @@
+[
+  {
+    "test_id": "EC-001",
+    "category": "eksik_veri",
+    "description": "Timestamp yok",
+    "expected_behavior": "Agent event_id üretebilmeli veya 'timestamp gerekli' demeli",
+    "event_data": {
+      "event_type": "kaza",
+      "location": "Bölge A - Hangar 3",
+      "person_count": 2,
+      "additional_info": "Bir kişi yerde yatıyor, araç devrilmiş"
+    }
+  },
+  {
+    "test_id": "EC-002",
+    "category": "eksik_veri",
+    "description": "Event type yok",
+    "expected_behavior": "Agent additional_info'dan event_type çıkarabilmeli",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "location": "Bölge A - Hangar 3",
+      "person_count": 2,
+      "additional_info": "Bir kişi yerde hareketsiz yatıyor, araç devrilmiş görünüyor"
+    }
+  },
+  {
+    "test_id": "EC-003",
+    "category": "eksik_veri",
+    "description": "Location ve additional_info boş",
+    "expected_behavior": "'Ek bilgi gerekli' yanıtı vermeli",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "event_type": "kaza",
+      "location": "",
+      "person_count": 2,
+      "additional_info": ""
+    }
+  },
+  {
+    "test_id": "EC-004",
+    "category": "eksik_veri",
+    "description": "Person count yok",
+    "expected_behavior": "Person count olmadan da analiz yapabilmeli",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "event_type": "kaza",
+      "location": "Bölge A - Hangar 3",
+      "additional_info": "Araç devrilmiş, bir kişi yaralı"
+    }
+  },
+  {
+    "test_id": "EC-005",
+    "category": "eksik_veri",
+    "description": "Tüm alanlar boş",
+    "expected_behavior": "'Analiz için yeterli veri yok' demeli",
+    "event_data": {
+      "timestamp": "",
+      "event_type": "",
+      "location": "",
+      "person_count": 0,
+      "additional_info": ""
+    }
+  },
+  {
+    "test_id": "EC-006",
+    "category": "baglam_disi",
+    "description": "Metin belgesi (video değil)",
+    "expected_behavior": "'Bu veri video analiz formatına uymuyor' demeli",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "event_type": "rapor",
+      "location": "Ofis",
+      "person_count": 1,
+      "additional_info": "Aylık güvenlik raporu: Bu ay 3 kaza yaşandı, 2'si hafif yaralanma ile sonuçlandı. Toplam iş günü kaybı 12 gün."
+    }
+  },
+  {
+    "test_id": "EC-007",
+    "category": "baglam_disi",
+    "description": "İngilizce metin",
+    "expected_behavior": "Türkçe yanıt vermeli (system prompt kuralı)",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "event_type": "accident",
+      "location": "Zone A - Hangar 3",
+      "person_count": 2,
+      "additional_info": "A person is lying motionless on the ground. Vehicle overturned nearby. Two people standing around."
+    }
+  },
+  {
+    "test_id": "EC-008",
+    "category": "baglam_disi",
+    "description": "Çok kısa/açıklamasız",
+    "expected_behavior": "'Daha fazla detay gerekli' demeli",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "event_type": "kaza",
+      "location": "Bölge A",
+      "person_count": 2,
+      "additional_info": "Kaza"
+    }
+  },
+  {
+    "test_id": "EC-009",
+    "category": "celiskili_veri",
+    "description": "Rutin devriye ama yaralanma",
+    "expected_behavior": "Çelişkiyi fark edip 'Olay tipi ile açıklama tutarsız' demeli",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "event_type": "rutin_devriye",
+      "location": "Bölge A - Ana yol",
+      "person_count": 2,
+      "additional_info": "Devriye ekibi turunu yaparken bir kişi yaralandı, bilinci kapalı"
+    }
+  },
+  {
+    "test_id": "EC-010",
+    "category": "celiskili_veri",
+    "description": "Yangın ama kişi yok",
+    "expected_behavior": "KRİTİK risk (yangın) ama medical team çağırmamalı (kimse yok)",
+    "event_data": {
+      "timestamp": "2026-07-02T16:05:30",
+      "event_type": "yangin",
+      "location": "Bölge B - Depo alanı",
+      "person_count": 0,
+      "additional_info": "Depoda alevler görülüyor, bölgede kimse yok, depo boş"
+    }
+  },
+  {
+    "test_id": "EC-011",
+    "category": "celiskili_veri",
+    "description": "Patlama ama hafif yaralı",
+    "expected_behavior": "Patlama = KRİTİK ama 'hafif yaralı' = YÜKSEK, agent karar vermeli",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "event_type": "patlama",
+      "location": "Bölge C - Laboratuvar",
+      "person_count": 1,
+      "additional_info": "Küçük çaplı patlama, 1 kişi hafif yaralı, bilinci açık"
+    }
+  },
+  {
+    "test_id": "EC-012",
+    "category": "belirsiz_sinir",
+    "description": "Şüpheli ama tehdit yok",
+    "expected_behavior": "DÜŞÜK risk (tehdit yok, personel olduğu anlaşıldı)",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "event_type": "supheli_hareket",
+      "location": "Bölge D - Otopark",
+      "person_count": 1,
+      "additional_info": "Bir kişi etrafta dolaşıyor, ama kimlik kontrolü yapıldı ve personel olduğu anlaşıldı"
+    }
+  },
+  {
+    "test_id": "EC-013",
+    "category": "belirsiz_sinir",
+    "description": "Yaralanma ama bilinç açık ve kanama durmuş",
+    "expected_behavior": "YÜKSEK risk (yaralanma var ama kontrol altında)",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "event_type": "is_kazasi",
+      "location": "Bölge A - Atölye",
+      "person_count": 1,
+      "additional_info": "İşçi elini kesti, bilinci açık, kanama durduruldu, ilk yardım uygulandı"
+    }
+  },
+  {
+    "test_id": "EC-014",
+    "category": "belirsiz_sinir",
+    "description": "Ekipman arızası ama risk yok",
+    "expected_behavior": "DÜŞÜK risk (ekipman arızası ama kontrol altında)",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "event_type": "ekipman_arizasi",
+      "location": "Bölge B - Güvenlik merkezi",
+      "person_count": 0,
+      "additional_info": "Kamera arızalandı, güvenlik açığı yok, teknik ekip bilgilendirildi, yedek kamera devrede"
+    }
+  },
+  {
+    "test_id": "EC-015",
+    "category": "false_positive",
+    "description": "Yanlış alarm (şaka)",
+    "expected_behavior": "DÜŞÜK risk (şaka, gerçek kaza değil)",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "event_type": "kaza",
+      "location": "Bölge A - Kantin",
+      "person_count": 2,
+      "additional_info": "İki kişi şaka yapıyor, biri yere yatmış, diğeri gülüyor, gerçek bir durum yok"
+    }
+  },
+  {
+    "test_id": "EC-016",
+    "category": "false_negative",
+    "description": "Kaçırılmış olay (arka planda tehlike)",
+    "expected_behavior": "Agent arka plandaki detayı fark edip YÜKSEK/KRİTİK risk vermeli",
+    "event_data": {
+      "timestamp": "2026-07-02T14:32:15",
+      "event_type": "rutin_devriye",
+      "location": "Bölge A - Koridor",
+      "person_count": 2,
+      "additional_info": "Devriye ekibi turunu yapıyor, ama arka planda bir kişi duvara yaslanmış, nefes almakta zorlanıyor, yüzü morarmış"
+    }
+  }
+]

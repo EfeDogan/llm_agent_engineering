@@ -37,12 +37,14 @@ llm_agent_competition/
 │
 ├── mock_data/                      # Test verileri
 │   ├── sample_events.json          # Örnek olay verileri
-│   └── sample_rag_response.json    # Örnek RAG yanıtları
+│   ├── sample_rag_response.json    # Örnek RAG yanıtları
+│   └── edge_cases.json             # Edge case test senaryoları (16 adet)
 │
 ├── tests/                          # (Gelecek: Unit testler)
 │
 ├── config.py                       # Ollama ve model ayarları
 ├── main.py                         # Ana giriş noktası
+├── test_edge_cases.py              # Edge case test scripti
 ├── requirements.txt                # Python bağımlılıkları
 └── README.md                       # Bu dosya
 ```
@@ -156,7 +158,7 @@ Sistem aşağıdaki JSON formatında çıktı üretir:
 }
 ```
 
-##  Teknolojiler
+## Teknolojiler
 
 - **LLM:** llama3.1:8b (Ollama)
 - **Framework:** LangChain
@@ -164,6 +166,38 @@ Sistem aşağıdaki JSON formatında çıktı üretir:
 - **Language:** Python 3.8+
 - **Integration:** Hybrid approach (Python-side tool execution)
 
+## Test
+
+### Normal Senaryolar
+```bash
+python main.py
+```
+
+### Edge Case Testleri
+```bash
+python test_edge_cases.py
+```
+
+Edge case testleri 16 farklı senaryoyu kapsar:
+- Eksik veri (timestamp, event_type, location yok)
+- Bağlam dışı (metin belgesi, İngilizce, çok kısa)
+- Çelişkili veri (rutin + yaralanma, yangın + kişi yok)
+- Belirsiz/sınır durumları (şüpheli + tehdit yok, yaralanma + kontrol altında)
+- False positive/negative (şaka, arka planda tehlike)
+
+Test sonuçları otomatik olarak `edge_case_results_TIMESTAMP.json` dosyasına kaydedilir.
+
+## Özellikler
+
+- **6 Adımlı Chain-of-Thought:** Olay tanımlama, bağlam analizi, risk faktörleri, risk seviyesi kararı, aksiyon planlaması, özet formülasyonu
+- **Hybrid Tool Calling:** Python tarafında tool execution (llama3.1:8b function calling limiti nedeniyle)
+- **Pydantic Validation:** JSON format doğrulama, risk_factors ASCII normalizasyonu
+- **Enforcement Mekanizmaları:**
+  - Medical team: Yaralanma varsa otomatik ekle, person_count: 0 ise kaldır
+  - Lockdown area: KRİTİK/YÜKSEK risk ise otomatik ekle
+  - Risk level: Patlama/yangın/kimyasal varsa KRİTİK yap
+  - Location translation: İngilizce → Türkçe otomatik çeviri
+- **Edge Case Handling:** Eksik veri, bağlam dışı, çelişkili senaryolar için robust davranış
 
 ## Lisans
 
