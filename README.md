@@ -2,7 +2,7 @@
 
 Video analiz sisteminden gelen olay verilerini analiz eden, risk değerlendirmesi yapan ve otomatik aksiyon önerileri sunan bir karar destek sistemi.
 
-## 🎯 Proje Amacı
+## Proje Amacı
 
 Savunma sanayi ve saha operasyonları için yüksek hacimli video verisini analiz ederek:
 - Olayları, kişileri ve riskleri tespit etmek
@@ -11,7 +11,7 @@ Savunma sanayi ve saha operasyonları için yüksek hacimli video verisini anali
 - Operatöre uygulanabilir aksiyon önerileri sunmak
 - Türkçe özet çıkarmak
 
-## 🏗️ Proje Yapısı
+## Proje Yapısı
 
 ```
 llm_agent_competition/
@@ -47,12 +47,12 @@ llm_agent_competition/
 └── README.md                       # Bu dosya
 ```
 
-## 🚀 Kurulum
+## Kurulum
 
 ### Gereksinimler
 
 - Python 3.8+
-- Ollama (lokal LLM çalıştırma için)
+- Ollama 
 - llama3.1:8b modeli
 
 ### Adımlar
@@ -81,7 +81,7 @@ llm_agent_competition/
    python main.py
    ```
 
-## 💻 Kullanım
+## Kullanım
 
 ### Temel Kullanım
 
@@ -156,57 +156,7 @@ Sistem aşağıdaki JSON formatında çıktı üretir:
 }
 ```
 
-## ✨ Tamamlanan Özellikler
-
-### Gün 1: Sistem Prompt ve Ollama Entegrasyonu
-- Türkçe dil desteği
-- Sistem prompt'u tasarımı
-- Ollama bağlantısı (llama3.1:8b)
-
-### Gün 2: Chain-of-Thought (CoT) Şablonu
-- 6 adımlı düşünce zinciri:
-  1. Olay Tanımlama
-  2. Bağlam Analizi
-  3. Risk Faktörleri
-  4. Risk Seviyesi Kararı
-  5. Aksiyon Planlaması
-  6. Özet Formülasyonu
-- Risk kriterleri (KRİTİK/YÜKSEK/ORTA/DÜŞÜK)
-
-### Gün 3: Mock Tool Fonksiyonları
-- `call_medical_team` - Sağlık ekibi çağırma
-- `call_security_team` - Güvenlik ekibi çağırma
-- `lockdown_area` - Bölge karantinaya alma
-- `log_incident` - Olay kaydı tutma
-- `notify_operator` - Operatöre bildirim gönderme
-
-### Gün 4: Hybrid Tool Calling Entegrasyonu
-- Python tarafında tool çalıştırma (llama3.1:8b function calling limiti nedeniyle)
-- Tool alias mapping (model hayali tool adları uydurursa düzeltme)
-- JSON'dan tool çağrısı çıkarma
-
-### Gün 5: RAG Entegrasyonu
-- RAG JSON'unu olay listesine çevirme
-- Her olay için bağımsız analiz
-- Geçmiş olay referansları
-
-### Gün 6: Türkçe Özet Optimizasyonu
-- Özet doğrulama (kelime sayısı, jargon kontrolü)
-- Risk factors ASCII normalizasyonu
-- Event ID otomatik üretimi
-- Medical team enforcement (yaralanma varsa otomatik ekleme)
-
-### Gün 7: Pydantic JSON Doğrulama
-- Pydantic modelleri (EventAnalysis, RiskAssessment, Action)
-- Field validator'lar (risk_level, action_type, tool_called)
-- JSON yorum temizleme regex
-- Location extraction (olay açıklamasından konum çıkarma)
-
-### Gün 7.5: Prompt İyileştirmeleri
-- lockdown_area zorunluluğu (Kritik/Yüksek risk için)
-- "VEYA" → "VE" düzeltmesi
-
-## 🔧 Teknolojiler
+##  Teknolojiler
 
 - **LLM:** llama3.1:8b (Ollama)
 - **Framework:** LangChain
@@ -214,48 +164,8 @@ Sistem aşağıdaki JSON formatında çıktı üretir:
 - **Language:** Python 3.8+
 - **Integration:** Hybrid approach (Python-side tool execution)
 
-## 📊 Test Senaryoları
 
-Sistem 3 farklı senaryoda test edildi:
-
-1. **Forklift Devrilmesi** (KRİTİK)
-   - Hareketsiz işçi
-   - 4-5/5 tool çağrıldı
-
-2. **Araç Devrilmesi** (KRİTİK)
-   - Sürücü sıkışmış
-   - 4-5/5 tool çağrıldı
-
-3. **İş Kazası** (KRİTİK)
-   - Palet düşmesi, yaralanma
-   - 4-5/5 tool çağrıldı
-
-## 🗺️ Yol Haritası
-
-### Tamamlanan
-- [x] Gün 1-7: Temel sistem
-
-### Planlanan
-- [ ] Gün 8: Retry/Correction mekanizması (JSON parse hataları için)
-- [ ] Gün 9: Edge case testleri (bağlam dışı, eksik veri, çelişkili senaryolar)
-- [ ] Gün 10: Uçtan uca entegrasyon testi ve jüri demo'su
-
-## 👥 Takım Rolleri
-
-- **Agent & Prompt Engineer:** Sistem beyni, CoT, tool calling, JSON çıktısı
-- **RAG Engineer:** Vektör DB, embedding, benzer olay araması
-- **Video Analysis Engineer:** Video işleme, olay tespiti, timestamp çıkarma
-- **UI/UX Engineer:** Operatör arayüzü, görselleştirme
-
-## 📝 Lisans
+## Lisans
 
 Bu proje bir yarışma projesidir.
 
-## 🤝 Katkıda Bulunma
-
-Bu repo yarışma süresince geliştirilmektedir. Yarışma sonrası açık kaynak olarak paylaşılabilir.
-
----
-
-**Son Güncelleme:** 7 Temmuz 2026  
-**Versiyon:** 1.0.0 (Gün 7 tamamlandı)
